@@ -535,6 +535,21 @@ h1, h2, h3, h4, .sec-title, .brand-link { font-family: var(--font-heading, var(-
 .footer-contact-list { list-style: none; margin-top: 1rem; font-size: 0.92rem; color: var(--text-muted); }
 .footer-contact-list li { margin-bottom: 0.5rem; }
 
+/* Justify alignment for paragraphs, bios, descriptions, and modal text */
+p,
+.hero-summary-text,
+.about-lead,
+.about-bio,
+.sec-sub,
+.service-card p,
+.svc-modal-desc,
+.rev-quote,
+.footer-text {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
 /* Responsive Media Queries */
 @media (max-width: 992px) {
   .nav-menu { display: none; }
