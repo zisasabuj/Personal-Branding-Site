@@ -446,10 +446,28 @@ function slideReviews(dir) {
 /* ------------------------------ Animations ------------------------------ */
 function setupScrollAnimations() {
   if (revealObserver) revealObserver.disconnect();
+  const els = Array.from(document.querySelectorAll('.reveal-scroll'));
+  els.forEach(el => {
+    const parent = el.parentElement;
+    if (parent) {
+      const siblings = Array.from(parent.children).filter(c => c.classList.contains('reveal-scroll'));
+      const idx = siblings.indexOf(el);
+      if (idx > 0 && siblings.length > 1) {
+        el.style.setProperty('--stagger-delay', Math.min(idx, 6) * 75 + 'ms');
+      } else {
+        el.style.removeProperty('--stagger-delay');
+      }
+    }
+  });
   revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal-scroll').forEach(el => revealObserver.observe(el));
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+  els.forEach(el => revealObserver.observe(el));
 }
 
 /* ------------------------------ Live preview bridge (admin Design Studio) ------------------------------ */
