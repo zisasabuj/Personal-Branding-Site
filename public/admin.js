@@ -1,53 +1,4 @@
-'use strict';
-/* =====================================================================
-   Admin Console — content managers + Design Studio (live preview)
-   ===================================================================== */
-const $ = (s, r) => (r || document).querySelector(s);
-const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clone = o => JSON.parse(JSON.stringify(o == null ? {} : o));
-
-const ICONS = {
-  home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
-  layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
-  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
-  message: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
-  palette: '<circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3a4.9 4.9 0 0 0 4.7-5C22 6 17.5 2 12 2z"/>',
-  sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
-  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-  database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
-  external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>',
-  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-  trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
-  up: '<path d="M18 15l-6-6-6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 18l6-6-6-6"/>',
-  check: '<path d="M20 6L9 17l-5-5"/>',
-  alert: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
-  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
-  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
-  chev: '<path d="M9 18l6-6-6-6"/>',
-  type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
-  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
-  compass: '<circle cx="12" cy="12" r="10"/><path d="M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
-  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
-  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
-  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
-  tablet: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/>',
-  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/>',
-  undo: '<path d="M3 7v6h6M3 13a9 9 0 1 0 3-7"/>',
-  layers: '<path d="M12 2l10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5"/>',
-  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
-  type2: '<path d="M4 20h16M6 16l6-12 6 12M8.5 11h7"/>',
-  mouse: '<path d="M4 4l7 17 2.5-7.5L21 11z"/>'
-};
-const ic = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n] || ''}</svg>`;
-
-/* ------------------------------ state ------------------------------ */
-const S = {
-  data: {}, design: {}, saved: '{}', stats: null, route: 'overview',
+data: {}, design: {}, saved: '{}', stats: null, route: 'overview',
   imgs: {}, previewDevice: 'desktop'
 };
 const token = () => sessionStorage.getItem('adToken') || '';
@@ -380,10 +331,10 @@ function serviceModal(srv, idx) {
   let getFeatures;
   modal({
     title: edit ? 'Edit service' : 'Add service', okText: edit ? 'Save changes' : 'Add service',
-    body: `<div class="stack">${fld('sTitle', 'Title', srv.title, { ph: 'e.g. 1:1 Brand Strategy' })}${fld('sCat', 'Category label', srv.category, { ph: 'Strategic Program' })}${fld('sShort', 'Short description', srv.shortDesc, { area: 1, rows: 2, hint: 'Shown on the card' })}${fld('sFull', 'Full details', srv.fullDetails, { area: 1, rows: 5, hint: 'Shown in the details popup' })}${chipsBox('sFeat', 'Key features', 'Enter after each one')}</div>`,
+    body: `<div class="stack">${fld('sTitle', 'Title', srv.title, { ph: 'e.g. 1:1 Brand Strategy' })}${fld('sCat', 'Category label', srv.category, { ph: 'Strategic Program' })}${fld('sBookUrl', 'Direct Calendly / booking link for this service (optional)', srv.bookingUrl, { type: 'url', ph: 'https://calendly.com/your-link/service-name', hint: 'Leave empty to use main Calendly link with this service name auto-attached' })}${fld('sShort', 'Short description', srv.shortDesc, { area: 1, rows: 2, hint: 'Shown on the card' })}${fld('sFull', 'Full details', srv.fullDetails, { area: 1, rows: 5, hint: 'Shown in the details popup' })}${chipsBox('sFeat', 'Key features', 'Enter after each one')}</div>`,
     onOpen: w => { getFeatures = bindChips(w, 'sFeat', srv.features); },
     onOk: async () => {
-      const b = { title: val('sTitle'), category: val('sCat'), shortDesc: val('sShort'), fullDetails: $('#sFull').value, features: getFeatures().join(',') };
+      const b = { title: val('sTitle'), category: val('sCat'), bookingUrl: val('sBookUrl'), shortDesc: val('sShort'), fullDetails: $('#sFull').value, features: getFeatures().join(',') };
       if (!b.title) throw new Error('Please enter a title.');
       if (edit) await api('PUT', '/api/admin/services/' + srv.id, b); else await api('POST', '/api/admin/services', b);
       await refreshData(); route(); toast(edit ? 'Service updated' : 'Service added');
@@ -601,7 +552,7 @@ const SEC_LABEL = { partners: 'Partners', about: 'About', services: 'Services', 
 const TXT = [['navCta', 'Menu button', 'Book a Consultation'], ['navAbout', 'Menu: About', 'About'], ['navServices', 'Menu: Services', 'Services'], ['navReviews', 'Menu: Success Stories', 'Success Stories'],
   ['partnersTitle', 'Partners heading', 'Featured In & Trusted By Leaders From'], ['aboutTag', 'About small tag (optional, empty = hidden)', ''], ['aboutCta', 'About button', 'Schedule 1:1 Intro Call →'],
   ['servicesTag', 'Services tag', 'Tailored Programs'], ['servicesTitle', 'Services title', 'Personal Branding Services'], ['servicesSub', 'Services subtitle', 'Tap any service to see its full deliverables and scope.'],
-  ['serviceMore', 'Service card link', 'View details'], ['serviceCta', 'Service details button', 'Inquire About This Program →'],
+  ['serviceMore', 'Service card link', 'View details'], ['serviceCta', 'Service details button', 'Book Schedule for This Program →'],
   ['reviewsTag', 'Reviews tag', 'Testimonials'], ['reviewsTitle', 'Reviews title', 'What My Clients Are Saying'], ['reviewsSub', 'Reviews subtitle', 'Real business ROI achieved through structured personal authority architecture.'],
   ['footerContactTitle', 'Footer: contact heading', 'Direct Contact'], ['footerLinksTitle', 'Footer: links heading', 'Quick Links']];
 
