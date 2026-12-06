@@ -357,7 +357,8 @@ app.post('/api/admin/services', ah(async (req, res) => {
       category: req.body.category || 'Strategic Program',
       shortDesc: req.body.shortDesc,
       fullDetails: req.body.fullDetails,
-      features: parseFeatures(req.body.features)
+      features: parseFeatures(req.body.features),
+      bookingUrl: typeof req.body.bookingUrl === 'string' ? req.body.bookingUrl.trim().slice(0, 500) : ''
     });
     return db.services;
   });
@@ -375,7 +376,8 @@ app.put('/api/admin/services/:id', ah(async (req, res) => {
       category: req.body.category,
       shortDesc: req.body.shortDesc,
       fullDetails: req.body.fullDetails,
-      features: parseFeatures(req.body.features)
+      features: parseFeatures(req.body.features),
+      bookingUrl: typeof req.body.bookingUrl === 'string' ? req.body.bookingUrl.trim().slice(0, 500) : ''
     };
     return db.services;
   });
