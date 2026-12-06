@@ -181,7 +181,6 @@ const IMG_MAX = { heroBg: 1920, aboutImg: 1200, logo: 500, partnerLogo: 500, sec
 /* ------------------------------ data ------------------------------ */
 async function loadData() {
   const res = await fetch('/api/site-data', { cache: 'no-store' });
-  if (!res.ok) throw new Error('Could not load site data (' + res.status + ')');
   S.data = await res.json();
   S.design = clone(S.data.design);
   S.saved = JSON.stringify(S.design);
@@ -242,58 +241,23 @@ function doLogout(expired) {
 }
 
 /* ------------------------------ login ------------------------------ */
-let loginBusy = false;
 function bindLogin() {
   const form = $('#loginForm'), err = $('#loginErr');
-  if (!form) return;
-  try {
-    if (sessionStorage.getItem('adExpired')) {
-      if (err) err.textContent = 'Your session expired. Please sign in again.';
-      sessionStorage.removeItem('adExpired');
-    }
-  } catch (e) {}
-
-  const eyeBtn = $('#togglePw');
-  if (eyeBtn) {
-    eyeBtn.type = 'button';
-    eyeBtn.onclick = ev => {
-      if (ev && ev.preventDefault) ev.preventDefault();
-      const p = $('#adPass');
-      if (p) p.type = (p.getAttribute('type') || p.type) === 'password' ? 'text' : 'password';
-    };
-  }
-
-  form.onsubmit = async e => {
-    if (e && e.preventDefault) e.preventDefault();
-    if (loginBusy) return false;
-    loginBusy = true;
-    if (err) err.textContent = '';
-    const btn = $('#loginBtn');
-    const prevTxt = btn ? btn.textContent : 'Sign in';
-    if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
+  if (sessionStorage.getItem('adExpired')) { err.textContent = 'Your session expired. Please sign in again.'; sessionStorage.removeItem('adExpired'); }
+  $('#togglePw').onclick = () => { const p = $('#adPass'); p.type = p.type === 'password' ? 'text' : 'password'; };
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); err.textContent = '';
+    const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'Signing in…';
     try {
-      const uVal = ($('#adUser') ? $('#adUser').value : '').trim();
-      const pVal = ($('#adPass') ? $('#adPass').value : '');
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: uVal, password: pVal })
-      });
+      const res = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: $('#adUser').value.trim(), password: $('#adPass').value }) });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.token) throw new Error(j.error || 'Sign-in failed');
-      try { sessionStorage.setItem('adToken', j.token); } catch (e) {}
+      if (!res.ok) throw new Error(j.error || 'Sign-in failed');
+      sessionStorage.setItem('adToken', j.token);
       await boot();
     } catch (ex) {
-      if (err) err.textContent = (ex && ex.message) || 'Sign-in failed';
-      form.classList.remove('shake');
-      void form.offsetWidth;
-      form.classList.add('shake');
-    } finally {
-      loginBusy = false;
-      if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
-    }
-    return false;
-  };
+      err.textContent = ex.message; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+    } finally { btn.disabled = false; btn.textContent = 'Sign in'; }
+  });
 }
 async function boot() { await loadData(); initApp(); }
 
@@ -636,9 +600,9 @@ const DEF_ORDER = { partners: 1, about: 2, services: 3, reviews: 4 };
 const SEC_LABEL = { partners: 'Partners', about: 'About', services: 'Services', reviews: 'Client reviews' };
 const TXT = [['navCta', 'Menu button', 'Book a Consultation'], ['navAbout', 'Menu: About', 'About'], ['navServices', 'Menu: Services', 'Services'], ['navReviews', 'Menu: Success Stories', 'Success Stories'],
   ['partnersTitle', 'Partners heading', 'Featured In & Trusted By Leaders From'], ['aboutTag', 'About small tag (optional, empty = hidden)', ''], ['aboutCta', 'About button', 'Schedule 1:1 Intro Call →'],
-  ['servicesTag', 'Services tag', 'Tailored Programs'], ['servicesTitle', 'Services title', 'Personal Branding Services'], ['servicesSub', 'Services subtitle', 'Tap any service to see its full deliverables and scope.'],
+  ['servicesTag', 'Services tag', ''], ['servicesTitle', 'Services title', 'Personal Branding Services'], ['servicesSub', 'Services subtitle', 'Tap any service to see its full deliverables and scope.'],
   ['serviceMore', 'Service card link', 'View details'], ['serviceCta', 'Service details button', 'Book Schedule for This Program →'],
-  ['reviewsTag', 'Reviews tag', 'Testimonials'], ['reviewsTitle', 'Reviews title', 'What My Clients Are Saying'], ['reviewsSub', 'Reviews subtitle', 'Real business ROI achieved through structured personal authority architecture.'],
+  ['reviewsTag', 'Reviews tag', ''], ['reviewsTitle', 'Reviews title', 'What My Clients Are Saying'], ['reviewsSub', 'Reviews subtitle', 'Real business ROI achieved through structured personal authority architecture.'],
   ['footerContactTitle', 'Footer: contact heading', 'Direct Contact'], ['footerLinksTitle', 'Footer: links heading', 'Quick Links']];
 
 const optCard = (p, v, title, desc, svg, rec, def) => {
@@ -836,24 +800,9 @@ document.addEventListener('click', e => {
   if (e.target.closest('#logoutBtn')) doLogout(false);
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('#nav a')) { e.preventDefault(); go(e.target.dataset.route); } });
-window.addEventListener('hashchange', () => {
-  const shell = $('#appShell');
-  if (shell && !shell.hidden) { try { route(); } catch (e) { console.error(e); } }
-});
+window.addEventListener('hashchange', () => { if (!$('#appShell').hidden) route(); });
 window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
-
-function runAdminBoot() {
+(async function start() {
   bindLogin();
-  if (token()) {
-    boot().catch(e => {
-      console.error('Boot error:', e);
-      try { sessionStorage.removeItem('adToken'); } catch (x) {}
-    });
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', runAdminBoot);
-} else {
-  runAdminBoot();
-}
+  if (token()) { try { await boot(); } catch (e) { sessionStorage.removeItem('adToken'); } }
+})();
