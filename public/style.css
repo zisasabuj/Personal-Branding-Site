@@ -445,23 +445,42 @@ h1, h2, h3, h4, .sec-title, .brand-link { font-family: var(--font-heading, var(-
 .svc-expand-inner { padding-top: 1.1rem; border-top: 1px solid var(--border-color); margin-top: 1.1rem; }
 .svc-expand-inner p { color: var(--text-main); line-height: 1.65; }
 
-/* service modal */
-.svc-modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 1.2rem; }
+/* service modal (sticky header & footer so close/back never scrolls off-screen) */
+.svc-modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 1rem; }
 .svc-modal.open { display: flex; }
-.svc-modal-backdrop { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(6px); }
+.svc-modal-backdrop { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.76); backdrop-filter: blur(6px); }
 .svc-modal-panel {
   position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--card-radius, 24px);
-  padding: 2.4rem; max-width: 560px; width: 100%; max-height: 88vh; overflow: auto; box-shadow: 0 30px 80px rgba(0,0,0,0.5);
-  animation: fadeInUpHero 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  padding: 0; max-width: 580px; width: 100%; max-height: 86vh; max-height: 86dvh; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+  animation: fadeInUpHero 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-.svc-modal-panel h3 { font-size: 1.7rem; font-weight: 800; margin-bottom: 0.9rem; color: var(--text-main); line-height: 1.25; }
+.svc-modal-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.15rem 1.6rem; border-bottom: 1px solid var(--border-color); flex-shrink: 0; background: var(--card-bg);
+}
+.svc-modal-body {
+  padding: 1.5rem 1.8rem; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch;
+}
+.svc-modal-body h3 { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.85rem; color: var(--text-main); line-height: 1.25; }
 .svc-modal-desc { color: var(--text-muted); line-height: 1.7; }
 .svc-modal-close {
-  position: absolute; top: 14px; right: 16px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-color);
-  background: transparent; color: var(--text-main); font-size: 1.4rem; line-height: 1; cursor: pointer; transition: 0.2s;
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-color);
+  background: rgba(128, 128, 128, 0.12); color: var(--text-main); font-size: 1.45rem; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: 0.2s;
 }
 .svc-modal-close:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-.svc-modal-cta { justify-content: center; width: 100%; margin-top: 0.5rem; }
+.svc-modal-footer {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 1rem 1.6rem; border-top: 1px solid var(--border-color); flex-shrink: 0; background: var(--card-bg);
+}
+.svc-modal-back {
+  padding: 0.7rem 1.2rem; border-radius: 50px; border: 1px solid var(--border-color);
+  background: transparent; color: var(--text-main); font-family: inherit; font-weight: 700; font-size: 0.9rem;
+  cursor: pointer; flex-shrink: 0; transition: 0.2s;
+}
+.svc-modal-back:hover { border-color: var(--primary-color); color: var(--primary-color); }
+.svc-modal-cta { justify-content: center; flex: 1; margin-top: 0; text-align: center; }
 
 /* Reviews */
 .reviews-section { padding: 6rem 0; }
@@ -537,7 +556,12 @@ h1, h2, h3, h4, .sec-title, .brand-link { font-family: var(--font-heading, var(-
   .reviews-grid { --rv-cols: 1; }
   .cards-grid.fixed-cols { --svc-cols: 1; }
   .rv-prev { left: 4px; } .rv-next { right: 4px; }
-  .svc-modal-panel { padding: 1.8rem 1.4rem; }
+  .svc-modal-panel { max-height: 88vh; max-height: 88dvh; border-radius: 20px; }
+  .svc-modal-header { padding: 0.95rem 1.2rem; }
+  .svc-modal-body { padding: 1.2rem 1.25rem; }
+  .svc-modal-body h3 { font-size: 1.35rem; }
+  .svc-modal-footer { padding: 0.85rem 1.2rem; flex-wrap: wrap; }
+  .svc-modal-back, .svc-modal-cta { padding: 0.65rem 1rem; font-size: 0.86rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
