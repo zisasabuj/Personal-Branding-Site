@@ -626,31 +626,59 @@ p,
   .about-section { padding: 3.8rem 0; }
   .about-cta { width: 100%; justify-content: center; }
 }
-
 /* =====================================================================
-   Refined Spacing, Premium Service Cards & Smooth Motion
+   Clean Spacing, Crisp Desktop Cards & Smooth Stagger Motion
    ===================================================================== */
 
-/* Tighter, well-proportioned vertical rhythm across sections */
-.partners-section { padding: 2.75rem 0; }
-.about-section { padding: 4.1rem 0; }
-.services-section { padding: 4.2rem 0; }
-.reviews-section { padding: 4.2rem 0; }
-.site-footer { padding: 3.2rem 0 1.6rem; margin-top: 2.5rem; }
+/* Tighter vertical rhythm across all sections (desktop & mobile) */
+#pageSections > section.partners-section,
+.partners-section {
+  padding-top: 2.1rem !important;
+  padding-bottom: 2.1rem !important;
+}
 
-.sec-head { max-width: 680px; }
+#pageSections > section.about-section,
+.about-section {
+  padding-top: 2.8rem !important;
+  padding-bottom: 2.8rem !important;
+}
+
+#pageSections > section.services-section,
+.services-section {
+  padding-top: 2.9rem !important;
+  padding-bottom: 2.9rem !important;
+}
+
+#pageSections > section.reviews-section,
+.reviews-section {
+  padding-top: 2.9rem !important;
+  padding-bottom: 2.9rem !important;
+}
+
+footer.site-footer,
+.site-footer {
+  padding-top: 2.4rem !important;
+  padding-bottom: 1.4rem !important;
+  margin-top: 1.6rem !important;
+}
+
+.sec-head {
+  max-width: 680px;
+}
+
 .sec-sub {
-  text-align: center;
-  max-width: 580px;
+  text-align: center !important;
+  max-width: 600px;
   margin: 0 auto;
-  line-height: 1.55;
-}
-.cards-grid {
-  gap: 1.45rem;
-  margin-top: 2.15rem;
+  line-height: 1.5;
 }
 
-/* Keep prose/bio/descriptions justified cleanly without awkward wide word gaps */
+.cards-grid {
+  gap: 1.35rem;
+  margin-top: 1.75rem;
+}
+
+/* Clean, readable prose alignment without stretched gaps */
 p,
 .hero-summary-text,
 .about-lead,
@@ -665,24 +693,21 @@ p,
   hyphens: none;
 }
 
-/* Premium Service Card Design */
+/* Crisp, Balanced Service Cards (desktop & mobile) */
 .service-card {
   background:
-    radial-gradient(420px 180px at 88% -10%, color-mix(in srgb, var(--primary-color) 16%, transparent), transparent 68%),
-    linear-gradient(165deg, color-mix(in srgb, var(--card-bg) 96%, #ffffff 4%), var(--card-bg));
+    radial-gradient(380px 160px at 90% -12%, color-mix(in srgb, var(--primary-color) 14%, transparent), transparent 70%),
+    var(--card-bg);
   border: 1px solid color-mix(in srgb, var(--border-color) 85%, var(--primary-color) 15%);
   border-radius: var(--card-radius, 20px);
-  padding: 1.55rem 1.6rem 1.45rem;
+  padding: 1.5rem 1.55rem 1.35rem;
   min-height: 0;
-  box-shadow:
-    0 10px 28px -12px rgba(2, 6, 23, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transform: translateY(var(--svc-reveal-y, 0px)) scale(var(--svc-scale, 1));
+  box-shadow: 0 8px 24px -10px rgba(2, 6, 23, 0.45);
+  transform: translateY(0) scale(1);
   transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.32s ease,
-    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.35s ease;
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .service-card::before {
@@ -691,18 +716,17 @@ p,
   inset: 0 auto 0 0;
   width: 3px;
   background: linear-gradient(180deg, var(--primary-color), var(--accent-color));
-  opacity: 0.55;
-  transition: opacity 0.3s ease, width 0.3s ease;
+  opacity: 0.65;
+  transition: opacity 0.28s ease, width 0.28s ease;
   pointer-events: none;
 }
 
 .service-card:hover {
-  --svc-scale: 1.012;
+  transform: translateY(-4px);
   border-color: color-mix(in srgb, var(--primary-color) 65%, transparent);
   box-shadow:
-    0 22px 46px -16px rgba(2, 6, 23, 0.65),
-    0 0 0 1px color-mix(in srgb, var(--primary-color) 28%, transparent),
-    0 12px 30px -10px color-mix(in srgb, var(--primary-color) 24%, transparent);
+    0 18px 36px -14px rgba(2, 6, 23, 0.6),
+    0 0 0 1px color-mix(in srgb, var(--primary-color) 24%, transparent);
 }
 
 .service-card:hover::before {
@@ -713,9 +737,9 @@ p,
 .card-cat {
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.48rem;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -730,96 +754,74 @@ p,
   flex-shrink: 0;
 }
 
+/* Normal, crisp heading rendering (no background-clip squishing/artifacts) */
 .service-card h3 {
-  font-size: 1.24rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.28;
-  margin-bottom: 0.65rem;
-  background: linear-gradient(135deg, var(--text-main) 15%, color-mix(in srgb, var(--text-main) 72%, var(--primary-color) 28%));
-  -webkit-background-clip: text;
-  background-clip: text;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  margin-bottom: 0.6rem;
+  color: var(--text-main);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
 }
 
 .service-card p {
   font-size: 0.9rem;
-  line-height: 1.62;
+  line-height: 1.58;
   color: var(--text-muted);
 }
 
 .service-card p + p {
-  margin-top: 0.65rem;
-  font-size: 0.86rem;
-  color: color-mix(in srgb, var(--text-muted) 88%, var(--text-main) 12%);
+  margin-top: 0.55rem;
+  font-size: 0.85rem;
 }
 
 .svc-chips {
   gap: 0.38rem;
-  margin-top: 0.9rem;
+  margin-top: 0.85rem;
 }
 
 .svc-chip {
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
-  padding: 0.24rem 0.68rem;
+  padding: 0.22rem 0.65rem;
   border-radius: 999px;
-  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
-}
-
-.service-card:hover .svc-chip {
-  border-color: color-mix(in srgb, var(--primary-color) 48%, transparent);
 }
 
 .svc-more {
   margin-top: auto;
-  padding-top: 1.05rem;
+  padding-top: 0.95rem;
   font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
 }
 
 .svc-more .arrow {
   display: inline-flex;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.25s ease;
 }
 
 .service-card:hover .svc-more .arrow {
-  transform: translateX(5px);
+  transform: translateX(4px);
 }
 
-/* Unique & Premium Scroll Reveal + Stagger Motion */
-@keyframes premiumFloatIn {
-  0% {
-    opacity: 0;
-    transform: translateY(22px) scale(0.985);
-    filter: blur(4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-
+/* Smooth & Premium Scroll Reveal */
 .reveal-scroll {
   opacity: 0;
-  transform: translateY(22px) scale(0.985);
-  filter: blur(4px);
+  transform: translateY(18px);
   transition:
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
-    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms);
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms);
   will-change: transform, opacity;
 }
 
 .reveal-scroll.active {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  filter: blur(0);
+  transform: translateY(0);
 }
 
-/* Subtle interactive sheen on primary pill & hero CTA buttons */
+/* Subtle button sheen on hover */
 .btn-pill,
 .btn-hero-cta {
   position: relative;
@@ -832,32 +834,42 @@ p,
   position: absolute;
   top: 0;
   left: -120%;
-  width: 75%;
+  width: 70%;
   height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.25), transparent);
   transform: skewX(-22deg);
-  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
 .btn-pill:hover::after,
 .btn-hero-cta:hover::after {
-  left: 145%;
+  left: 140%;
 }
 
-/* Review cards slightly tighter spacing */
-.reviews-wrap { margin-top: 2rem; }
-.reviews-grid { column-gap: 1.35rem; }
-.reviews-grid.layout-grid { gap: 1.35rem; }
-.review-card { padding: 1.45rem; margin-bottom: 1.35rem; }
+/* Compact review cards & spacing */
+.reviews-wrap { margin-top: 1.65rem; }
+.reviews-grid { column-gap: 1.25rem; }
+.reviews-grid.layout-grid { gap: 1.25rem; }
+.review-card { padding: 1.35rem; margin-bottom: 1.25rem; }
 
 @media (max-width: 768px) {
-  .partners-section { padding: 2.2rem 0; }
+  #pageSections > section.partners-section,
+  .partners-section {
+    padding-top: 1.7rem !important;
+    padding-bottom: 1.7rem !important;
+  }
+  #pageSections > section.about-section,
   .about-section,
+  #pageSections > section.services-section,
   .services-section,
-  .reviews-section { padding: 3.1rem 0; }
-  .cards-grid { gap: 1.1rem; margin-top: 1.6rem; }
-  .service-card { padding: 1.3rem 1.25rem; }
+  #pageSections > section.reviews-section,
+  .reviews-section {
+    padding-top: 2.2rem !important;
+    padding-bottom: 2.2rem !important;
+  }
+  .cards-grid { gap: 1rem; margin-top: 1.35rem; }
+  .service-card { padding: 1.25rem 1.2rem; }
   .service-card h3 { font-size: 1.15rem; }
 }
 
@@ -868,7 +880,6 @@ p,
   .btn-hero-cta::after {
     animation: none !important;
     transition: none !important;
-    filter: none !important;
     transform: none !important;
     opacity: 1 !important;
   }
