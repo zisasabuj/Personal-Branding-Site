@@ -166,12 +166,19 @@
   <div class="svc-modal" id="svcModal" aria-hidden="true">
     <div class="svc-modal-backdrop" onclick="closeServiceModal()"></div>
     <div class="svc-modal-panel" role="dialog" aria-modal="true" aria-labelledby="svcModalTitle">
-      <button type="button" class="svc-modal-close" aria-label="Close" onclick="closeServiceModal()">&times;</button>
-      <div class="card-cat" id="svcModalCat"></div>
-      <h3 id="svcModalTitle" data-el="service.title"></h3>
-      <p id="svcModalDesc" class="svc-modal-desc" data-el="service.desc"></p>
-      <ul class="hover-feat-list" id="svcModalFeatures"></ul>
-      <a href="#about" class="btn-pill svc-modal-cta" onclick="closeServiceModal()" data-text="serviceCta">Inquire About This Program &rarr;</a>
+      <div class="svc-modal-header">
+        <div class="card-cat" id="svcModalCat" style="margin-bottom: 0;"></div>
+        <button type="button" class="svc-modal-close" aria-label="Close" onclick="closeServiceModal()">&times;</button>
+      </div>
+      <div class="svc-modal-body" id="svcModalBody">
+        <h3 id="svcModalTitle" data-el="service.title"></h3>
+        <p id="svcModalDesc" class="svc-modal-desc" data-el="service.desc"></p>
+        <ul class="hover-feat-list" id="svcModalFeatures"></ul>
+      </div>
+      <div class="svc-modal-footer">
+        <button type="button" class="svc-modal-back" onclick="closeServiceModal()">&larr; Back</button>
+        <a href="#about" class="btn-pill svc-modal-cta" onclick="closeServiceModal()" data-text="serviceCta">Inquire About This Program &rarr;</a>
+      </div>
     </div>
   </div>
 
