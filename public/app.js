@@ -270,6 +270,20 @@ function renderPartners() {
   box.innerHTML = `<div class="mq-track" style="--mq-dur:${list.length * reps * per}s">${half}<div style="display:contents" aria-hidden="true">${half}</div></div>`;
 }
 
+function getServiceBookingUrl(srv) {
+  if (srv && srv.bookingUrl && /^https?:\/\//i.test(srv.bookingUrl.trim())) {
+    return srv.bookingUrl.trim();
+  }
+  const baseUrl = ((currentSiteData.settings || {}).calendlyUrl || '').trim();
+  if (!baseUrl || baseUrl === '#') return '#about';
+  if (srv && srv.title) {
+    const sep = baseUrl.includes('?') ? '&' : '?';
+    const q = encodeURIComponent(srv.title);
+    return `${baseUrl}${sep}a1=${q}&utm_content=${q}`;
+  }
+  return baseUrl;
+}
+
 /* ------------------------------ Services (3 layouts) ------------------------------ */
 function renderServices() {
   const d = currentSiteData.design || {};
@@ -302,7 +316,7 @@ function renderServices() {
             <p style="font-size:0.95rem;color:var(--text-main);line-height:1.6;">${escBr(srv.fullDetails)}</p>
             <ul class="hover-feat-list">${feats(srv)}</ul>
           </div>
-          <a href="#about" class="btn-pill" style="justify-content:center;" data-text="serviceCta">Inquire About This Program &rarr;</a>
+          <a href="${esc(getServiceBookingUrl(srv))}" target="_blank" rel="noopener" class="btn-pill" style="justify-content:center;" data-text="serviceCta">Book Schedule for This Program &rarr;</a>
         </div>
       </article>`;
     }
@@ -318,7 +332,7 @@ function renderServices() {
         <div class="svc-expand"><div><div class="svc-expand-inner">
           <p>${escBr(srv.fullDetails)}</p>
           <ul class="hover-feat-list">${feats(srv)}</ul>
-          <a href="#about" class="btn-pill" style="justify-content:center;" data-text="serviceCta">Inquire About This Program &rarr;</a>
+          <a href="${esc(getServiceBookingUrl(srv))}" target="_blank" rel="noopener" class="btn-pill" style="justify-content:center;" data-text="serviceCta">Book Schedule for This Program &rarr;</a>
         </div></div></div>
       </article>`;
     }
@@ -344,6 +358,13 @@ function openServiceModal(i) {
   $('svcModalTitle').textContent = srv.title || '';
   $('svcModalDesc').innerHTML = escBr(srv.fullDetails || srv.shortDesc || '');
   $('svcModalFeatures').innerHTML = (srv.features || []).map(f => `<li>${esc(f)}</li>`).join('');
+  const ctaBtn = $('svcModalCta');
+  if (ctaBtn) {
+    const bookUrl = getServiceBookingUrl(srv);
+    ctaBtn.href = bookUrl;
+    if (bookUrl.startsWith('#')) { ctaBtn.removeAttribute('target'); ctaBtn.removeAttribute('rel'); }
+    else { ctaBtn.setAttribute('target', '_blank'); ctaBtn.setAttribute('rel', 'noopener'); }
+  }
   const m = $('svcModal');
   m.classList.add('open');
   m.setAttribute('aria-hidden', 'false');
