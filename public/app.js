@@ -487,15 +487,18 @@ function renderReviews() {
     return;
   }
 
-  grid.innerHTML = filtered.map(r => `
-    <div class="review-card reveal-scroll active">
+  grid.innerHTML = filtered.map(r => {
+    const actualIdx = allReviews.findIndex(x => x === r || (x && r && String(x.id) === String(r.id) && x.comment === r.comment));
+    return `
+    <div class="review-card reveal-scroll active" data-rev-idx="${actualIdx >= 0 ? actualIdx : 0}">
       <div class="stars">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 5)))}</div>
       <p class="rev-quote" data-el="review.quote">"${escBr(r.comment)}"</p>
       <div>
         <div class="rev-name" data-el="review.name">${esc(r.name)}</div>
         <div class="rev-role" data-el="review.role">${esc(r.role)}</div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 function slideReviews(dir) {
   const g = $('reviewsContainer');
@@ -531,7 +534,46 @@ function setupScrollAnimations() {
   els.forEach(el => revealObserver.observe(el));
 }
 
-/* ------------------------------ Live preview bridge (admin Design Studio) ------------------------------ */
+/* ------------------------------ Live preview bridge & direct-click editing ------------------------------ */
+if (IS_PREVIEW) {
+  document.addEventListener('click', e => {
+    const target = e.target;
+    if (!target) return;
+    // Allow interactive category tab switching or card modal preview while also notifying parent studio
+    const revCard = target.closest('.review-card[data-rev-idx]');
+    const svcCard = target.closest('.service-card[data-idx]');
+    const secEl = target.closest('[data-section]');
+    const elNode = target.closest('[data-el]');
+
+    let groupKey = '';
+    if (target.closest('#siteHeader')) groupKey = 'nav';
+    else if (revCard) groupKey = 'reviews';
+    else if (svcCard) groupKey = 'services';
+    else if (secEl && secEl.dataset.section) {
+      const sk = secEl.dataset.section;
+      groupKey = sk === 'home' ? 'hero' : ('sec-' + sk);
+    }
+
+    if (groupKey) {
+      window.parent.postMessage({ type: 'bb-focus-group', group: groupKey }, location.origin);
+    }
+
+    // If user double-clicks or clicks an edit-badge/item in preview, offer direct content edit
+    if (e.detail === 2) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (revCard) {
+        window.parent.postMessage({ type: 'bb-edit-review', index: Number(revCard.dataset.revIdx) || 0 }, location.origin);
+      } else if (svcCard) {
+        window.parent.postMessage({ type: 'bb-edit-service', index: Number(svcCard.dataset.idx) || 0 }, location.origin);
+      } else if (elNode) {
+        const elKey = elNode.dataset.el || '';
+        window.parent.postMessage({ type: 'bb-edit-text-el', el: elKey, currentText: elNode.textContent || '' }, location.origin);
+      }
+    }
+  }, true);
+}
+
 window.addEventListener('message', e => {
   if (e.origin !== location.origin) return;
   const m = e.data || {};
