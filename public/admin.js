@@ -407,36 +407,96 @@ VIEWS.services = v => {
   });
 };
 
-/* ------------------------------ reviews ------------------------------ */
-function reviewModal(r) {
-  const edit = !!r; r = r || {}; let rating = Number(r.rating) || 5;
-  const stars = () => [1, 2, 3, 4, 5].map(i => `<button type="button" data-star="${i}" class="${i <= rating ? 'on' : ''}" aria-label="${i} star">★</button>`).join('');
+/* ------------------------------ reviews & categories ------------------------------ */
+function getFeedbackCategories() {
+  const cats = Array.isArray(D().feedbackCategories) ? D().feedbackCategories.slice() : [];
+  if (!cats.some(c => String(c).toLowerCase() === 'common')) cats.unshift('Common');
+  return cats;
+}
+
+function catModal(existingName, idx) {
+  const isEdit = existingName !== undefined && existingName !== null;
   modal({
-    title: edit ? 'Edit review' : 'Add review', okText: edit ? 'Save changes' : 'Add review',
-    body: `<div class="stack"><div class="grid2">${fld('rName', 'Client name', r.name)}${fld('rRole', 'Role / company', r.role)}</div><div class="field"><label>Rating</label><div class="star-pick" id="rStars">${stars()}</div></div>${fld('rText', 'Testimonial', r.comment, { area: 1, rows: 5 })}</div>`,
-    onOpen: w => { const box = $('#rStars', w); box.onclick = e => { const b = e.target.closest('[data-star]'); if (!b) return; rating = +b.dataset.star; box.innerHTML = stars(); }; },
+    title: isEdit ? 'Edit feedback category' : 'Add feedback category',
+    okText: isEdit ? 'Save category' : 'Add category',
+    body: `<div class="stack">${fld('fcName', 'Category name', existingName || '', { ph: 'e.g. Lean Six Sigma, Seerah Program, Common' })}<p class="hint">If no category is chosen while adding feedback, it automatically goes under "Common".</p></div>`,
     onOk: async () => {
-      const b = { name: val('rName'), role: val('rRole'), rating, comment: $('#rText').value.trim() };
-      if (!b.name) throw new Error('Please enter the client name.');
-      if (edit) await api('PUT', '/api/admin/reviews/' + r.id, b); else await api('POST', '/api/admin/reviews', b);
-      await refreshData(); route(); toast(edit ? 'Review updated' : 'Review added');
+      const name = val('fcName');
+      if (!name) throw new Error('Please enter a category name.');
+      if (isEdit) await api('PUT', '/api/admin/feedback-categories/' + idx, { name });
+      else await api('POST', '/api/admin/feedback-categories', { name });
+      await refreshData();
+      route();
+      toast(isEdit ? 'Category updated' : 'Category added');
     }
   });
 }
+
+function reviewModal(r) {
+  const edit = !!r; r = r || {};
+  let rating = Number(r.rating) || 5;
+  const cats = getFeedbackCategories();
+  const selCat = (r.category && String(r.category).trim()) || 'Common';
+  const catOptions = cats.map(c => `<option value="${esc(c)}" ${String(c) === selCat ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  const stars = () => [1, 2, 3, 4, 5].map(i => `<button type="button" data-star="${i}" class="${i <= rating ? 'on' : ''}" aria-label="${i} star">★</button>`).join('');
+  modal({
+    title: edit ? 'Edit feedback' : 'Add feedback', okText: edit ? 'Save changes' : 'Add feedback',
+    body: `<div class="stack">
+      <div class="grid2">${fld('rName', 'Client name', r.name)}${fld('rRole', 'Role / company', r.role)}</div>
+      <div class="grid2">
+        <div class="field"><label for="rCat">Feedback category <span class="hint">Default: Common</span></label><select class="inp" id="rCat">${catOptions}</select></div>
+        <div class="field"><label>Rating</label><div class="star-pick" id="rStars">${stars()}</div></div>
+      </div>
+      ${fld('rText', 'Feedback / testimonial', r.comment, { area: 1, rows: 5 })}
+    </div>`,
+    onOpen: w => { const box = $('#rStars', w); box.onclick = e => { const b = e.target.closest('[data-star]'); if (!b) return; rating = +b.dataset.star; box.innerHTML = stars(); }; },
+    onOk: async () => {
+      const catVal = ($('#rCat') ? $('#rCat').value.trim() : '') || 'Common';
+      const b = { name: val('rName'), role: val('rRole'), category: catVal, rating, comment: $('#rText').value.trim() };
+      if (!b.name) throw new Error('Please enter the client name.');
+      if (edit) await api('PUT', '/api/admin/reviews/' + r.id, b); else await api('POST', '/api/admin/reviews', b);
+      await refreshData(); route(); toast(edit ? 'Feedback updated' : 'Feedback added');
+    }
+  });
+}
+
 VIEWS.reviews = v => {
   const list = D().reviews || [];
-  $('#topActions').innerHTML = `<button class="btn primary" id="addRv">${ic('plus')} Add review</button>`;
+  const cats = getFeedbackCategories();
+  $('#topActions').innerHTML = `<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" id="addFc">${ic('plus')} Add category</button><button class="btn primary" id="addRv">${ic('plus')} Add feedback</button></div>`;
+  $('#addFc').onclick = () => catModal();
   $('#addRv').onclick = () => reviewModal();
-  v.innerHTML = intro('Client Reviews', 'Testimonials shown in the "What My Clients Are Saying" section. Card colors and fonts are in Design Studio → Review cards.') +
-    (list.length ? `<div class="items">${list.map((r, i) => `<div class="item"><div class="body"><span class="stars-sm">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 5)))}</span><b>${esc(r.name)} <span style="font-weight:400;color:var(--dim)">· ${esc(r.role)}</span></b><span>${esc(r.comment)}</span></div>
+  v.innerHTML = intro('Client Feedback & Categories', 'Organise client feedback by service/program category so visitors can filter by their specific service.') +
+    `<div class="card" style="margin-bottom:1.2rem"><div class="card-head"><div><h3>Feedback Categories</h3><p>Add, edit, or remove categories. Uncategorised items fall under "Common".</p></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:.55rem;padding:0 1.2rem 1.2rem">${cats.map((c, idx) => {
+        const isCommon = String(c).toLowerCase() === 'common';
+        return `<span class="chip" style="padding:.42rem .75rem;font-size:.84rem;gap:.45rem">
+          <b>${esc(c)}</b>
+          <button type="button" class="icon-btn" style="width:24px;height:24px" data-edit-cat="${idx}" title="Edit category">${ic('edit')}</button>
+          ${!isCommon ? `<button type="button" class="icon-btn bad" style="width:24px;height:24px" data-del-cat="${idx}" title="Delete category">${ic('trash')}</button>` : ''}
+        </span>`;
+      }).join('')}</div>
+    </div>` +
+    (list.length ? `<div class="items">${list.map((r, i) => `<div class="item"><div class="body"><span class="tag" style="margin-bottom:.35rem">${esc(r.category || 'Common')}</span> <span class="stars-sm">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 5)))}</span><b>${esc(r.name)} <span style="font-weight:400;color:var(--dim)">· ${esc(r.role)}</span></b><span>${esc(r.comment)}</span></div>
       <div class="acts"><button class="icon-btn" data-mv="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled style="opacity:.3"' : ''}>${ic('up')}</button><button class="icon-btn" data-mv="${i}" data-d="1" aria-label="Move down" ${i === list.length - 1 ? 'disabled style="opacity:.3"' : ''}>${ic('down')}</button>
       <button class="icon-btn" data-edit="${i}" aria-label="Edit">${ic('edit')}</button><button class="icon-btn bad" data-del="${i}" aria-label="Delete">${ic('trash')}</button></div></div>`).join('')}</div>`
-      : `<div class="empty"><b>No reviews yet</b>Add a testimonial to build trust with visitors.</div>`);
+      : `<div class="empty"><b>No feedback yet</b>Add client feedback and assign a category.</div>`);
+  $$('[data-edit-cat]', v).forEach(b => b.onclick = () => {
+    const idx = +b.dataset.editCat;
+    catModal(cats[idx], idx);
+  });
+  $$('[data-del-cat]', v).forEach(b => b.onclick = async () => {
+    const idx = +b.dataset.delCat;
+    const cName = cats[idx];
+    if (await confirmBox(`Delete category "${cName}"? Any feedback in it will move to "Common".`, 'Delete')) {
+      await act(null, async () => { await api('DELETE', '/api/admin/feedback-categories/' + idx); await refreshData(); route(); }, 'Category deleted');
+    }
+  });
   $$('[data-mv]', v).forEach(b => b.onclick = () => act(null, () => reorder('reviews', +b.dataset.mv, +b.dataset.d)));
   $$('[data-edit]', v).forEach(b => b.onclick = () => reviewModal(list[+b.dataset.edit]));
   $$('[data-del]', v).forEach(b => b.onclick = async () => {
     const r = list[+b.dataset.del];
-    if (await confirmBox(`Delete the review from "${r.name}"?`, 'Delete')) await act(null, async () => { await api('DELETE', '/api/admin/reviews/' + r.id); await refreshData(); route(); }, 'Review deleted');
+    if (await confirmBox(`Delete the feedback from "${r.name}"?`, 'Delete')) await act(null, async () => { await api('DELETE', '/api/admin/reviews/' + r.id); await refreshData(); route(); }, 'Feedback deleted');
   });
 };
 
@@ -600,9 +660,9 @@ const DEF_ORDER = { partners: 1, about: 2, services: 3, reviews: 4 };
 const SEC_LABEL = { partners: 'Partners', about: 'About', services: 'Services', reviews: 'Client reviews' };
 const TXT = [['navCta', 'Menu button', 'Book a Consultation'], ['navAbout', 'Menu: About', 'About'], ['navServices', 'Menu: Services', 'Services'], ['navReviews', 'Menu: Success Stories', 'Success Stories'],
   ['partnersTitle', 'Partners heading', 'Featured In & Trusted By Leaders From'], ['aboutTag', 'About small tag (optional, empty = hidden)', ''], ['aboutCta', 'About button', 'Schedule 1:1 Intro Call →'],
-  ['servicesTag', 'Services tag', ''], ['servicesTitle', 'Services title', 'Personal Branding Services'], ['servicesSub', 'Services subtitle', 'Tap any service to see its full deliverables and scope.'],
+  ['servicesTag', 'Services tag', ''], ['servicesTitle', 'Services title', 'My Services'], ['servicesSub', 'Services subtitle', 'Tap any service to see its full deliverables and scope.'],
   ['serviceMore', 'Service card link', 'View details'], ['serviceCta', 'Service details button', 'Book Schedule for This Program →'],
-  ['reviewsTag', 'Reviews tag', ''], ['reviewsTitle', 'Reviews title', 'What My Clients Are Saying'], ['reviewsSub', 'Reviews subtitle', 'Real business ROI achieved through structured personal authority architecture.'],
+  ['reviewsTag', 'Reviews tag', ''], ['reviewsTitle', 'Reviews title', 'What My Clients Are Saying'], ['reviewsSub', 'Reviews subtitle', ''],
   ['footerContactTitle', 'Footer: contact heading', 'Direct Contact'], ['footerLinksTitle', 'Footer: links heading', 'Quick Links']];
 
 const optCard = (p, v, title, desc, svg, rec, def) => {
