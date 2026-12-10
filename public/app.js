@@ -1,3 +1,7 @@
+
+JS icon
+work_node/Personal-Branding-Site-main/public/app
+
 let currentSiteData = {};
 let revealObserver = null;
 let lastFocusEl = null;
@@ -419,15 +423,71 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ------------------------------ Reviews ------------------------------ */
+/* ------------------------------ Reviews (Category Tabs + Filtered View) ------------------------------ */
+let activeFeedbackCategory = '';
+
+function getAvailableFeedbackCategories(reviews) {
+  const configured = Array.isArray(currentSiteData.feedbackCategories) ? currentSiteData.feedbackCategories : [];
+  const set = [];
+  const pushUnique = val => {
+    const clean = String(val || '').trim() || 'Common';
+    if (!set.some(x => x.toLowerCase() === clean.toLowerCase())) set.push(clean);
+  };
+  pushUnique('Common');
+  configured.forEach(pushUnique);
+  (reviews || []).forEach(r => pushUnique((r && r.category) || 'Common'));
+  return set;
+}
+
 function renderReviews() {
   const d = currentSiteData.design || {};
   const layout = ['masonry', 'grid', 'slider'].includes((d.reviews || {}).layout) ? d.reviews.layout : 'masonry';
+  const allReviews = Array.isArray(currentSiteData.reviews) ? currentSiteData.reviews : [];
+  const cats = getAvailableFeedbackCategories(allReviews);
+
+  if (!activeFeedbackCategory || !cats.some(c => c.toLowerCase() === activeFeedbackCategory.toLowerCase())) {
+    activeFeedbackCategory = cats[0] || 'Common';
+  }
+
   const grid = $('reviewsContainer');
+  const wrap = grid ? grid.closest('.reviews-wrap') : null;
+  if (!grid || !wrap) return;
+
+  let filterBar = $('feedbackCategoryTabs');
+  if (!filterBar) {
+    filterBar = document.createElement('div');
+    filterBar.id = 'feedbackCategoryTabs';
+    filterBar.className = 'fb-cat-tabs';
+    wrap.parentNode.insertBefore(filterBar, wrap);
+  }
+
+  filterBar.innerHTML = cats.map(c => {
+    const count = allReviews.filter(r => ((r.category && String(r.category).trim()) || 'Common').toLowerCase() === c.toLowerCase()).length;
+    const isActive = c.toLowerCase() === activeFeedbackCategory.toLowerCase();
+    return `<button type="button" class="fb-cat-btn ${isActive ? 'active' : ''}" data-fb-cat="${esc(c)}"><span>${esc(c)}</span><span class="fb-cat-count">${count}</span></button>`;
+  }).join('');
+
+  filterBar.querySelectorAll('[data-fb-cat]').forEach(btn => {
+    btn.onclick = () => {
+      activeFeedbackCategory = btn.dataset.fbCat || 'Common';
+      renderReviews();
+      applyAll();
+      setupScrollAnimations();
+    };
+  });
+
+  const filtered = allReviews.filter(r => ((r.category && String(r.category).trim()) || 'Common').toLowerCase() === activeFeedbackCategory.toLowerCase());
+
   grid.className = `reviews-grid layout-${layout}`;
-  grid.closest('.reviews-wrap').classList.toggle('is-slider', layout === 'slider');
-  grid.innerHTML = (currentSiteData.reviews || []).map(r => `
-    <div class="review-card reveal-scroll">
+  wrap.classList.toggle('is-slider', layout === 'slider');
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="fb-empty-state">No feedback added under <b>${esc(activeFeedbackCategory)}</b> yet.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(r => `
+    <div class="review-card reveal-scroll active">
       <div class="stars">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 5)))}</div>
       <p class="rev-quote" data-el="review.quote">"${escBr(r.comment)}"</p>
       <div>
@@ -490,3 +550,5 @@ window.addEventListener('message', e => {
 });
 
 window.addEventListener('DOMContentLoaded', loadSite);
+
+Processed and analyzed in code
