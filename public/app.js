@@ -1,7 +1,3 @@
-
-JS icon
-work_node/Personal-Branding-Site-main/public/app
-
 let currentSiteData = {};
 let revealObserver = null;
 let lastFocusEl = null;
@@ -550,5 +546,3 @@ window.addEventListener('message', e => {
 });
 
 window.addEventListener('DOMContentLoaded', loadSite);
-
-Processed and analyzed in code
