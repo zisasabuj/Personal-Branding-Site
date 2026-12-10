@@ -681,70 +681,127 @@ const PV = {
 function buildStudio() {
   const secOrder = Object.keys(DEF_ORDER).sort((a, b) => ((getP(S.design, `sections.${a}.order`) ?? DEF_ORDER[a]) - (getP(S.design, `sections.${b}.order`) ?? DEF_ORDER[b])));
   const C = (p, l, d) => rf({ k: 'color', p, l, d });
-  const out = [`<div class="tip ok" style="margin-bottom:.25rem;font-size:.8rem">${ic('info')}<div><b>How editing works:</b> Edit individual texts in <b>Section texts</b>, <b>Services</b>, or <b>Client Reviews</b>, while Font, Size & Color inside any group apply to the <b>entire group/section</b> at once.</div></div>`];
+  const T = (key, label, def) => rf({ k: 'text', p: 'texts.' + key, l: label, d: def || '', max: 200 });
 
-  out.push(grp('colors', 'palette', 'Colors', `
-    <div class="grid2">${C('global.primary', 'Primary (buttons, links)', '#6366f1')}${C('global.accent', 'Accent', '#8b5cf6')}</div>
-    <div class="lbl">Dark mode</div><div class="grid2">${C('global.bgDark', 'Page background', '#080c14')}${C('global.cardDark', 'Card background', '#111827')}${C('global.textDark', 'Text', '#f9fafb')}${C('global.mutedDark', 'Muted text', '#9ca3af')}</div>
-    <div class="lbl">Light mode</div><div class="grid2">${C('global.bgLight', 'Page background', '#f8fafc')}${C('global.cardLight', 'Card background', '#ffffff')}${C('global.textLight', 'Text', '#0f172a')}${C('global.mutedLight', 'Muted text', '#64748b')}</div>`));
+  const sectionBlock = (k) => {
+    const b = `sections.${k}.`;
+    const extra = k === 'partners'
+      ? `${rf({ k: 'seg', p: b + 'style', l: 'Layout (default: scrolling marquee)', o: [['marquee', 'Scrolling marquee'], ['grid', 'Neat grid']] })}<div class="grid2">${rf({ k: 'select', p: b + 'speed', l: 'Marquee speed', o: [['', 'Normal'], ['slow', 'Slow'], ['fast', 'Fast']] })}${rf({ k: 'select', p: b + 'cols', l: 'Grid columns', o: [['', '4 columns'], ['3', '3 columns'], ['5', '5 columns'], ['6', '6 columns']], t: 'n' })}</div>`
+      : '';
+    return `
+      ${rf({ k: 'toggle', p: b + 'show', l: 'Show this section', d: true })}
+      ${extra}
+      <div class="grid2">${C(b + 'bg', 'Section background color', '')}${C(b + 'bg2', 'Gradient end color', '')}</div>
+      ${rf({ k: 'range', p: b + 'bgAngle', l: 'Gradient angle', min: 0, max: 360, u: '°', d: 135 })}
+      ${rf({ k: 'img', p: b + 'bgImage', l: 'Background image', h: 'optional' })}
+      <div class="grid2">${rf({ k: 'range', p: b + 'bgOverlay', l: 'Image overlay', min: 0, max: 90, u: '%', d: 50 })}${C(b + 'bgOverlayColor', 'Overlay color', '#000000')}</div>
+      <div class="grid2">${rf({ k: 'range', p: b + 'padTop', l: 'Space above', min: 0, max: 240, u: 'px', d: k === 'partners' ? 40 : 56 })}${rf({ k: 'range', p: b + 'padBottom', l: 'Space below', min: 0, max: 240, u: 'px', d: k === 'partners' ? 40 : 56 })}</div>
+      ${rf({ k: 'seg', p: b + 'align', l: 'Text alignment', o: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] })}`;
+  };
 
-  out.push(grp('fonts', 'type', 'Fonts & text size', `
-    <div class="grid2">${rf({ k: 'font', p: 'global.fontHeading', l: 'Heading font' })}${rf({ k: 'font', p: 'global.fontBody', l: 'Body font' })}</div>
-    ${rf({ k: 'range', p: 'global.baseSize', l: 'Base text size', min: 13, max: 20, u: 'px', d: 16 })}
-    ${rf({ k: 'select', p: 'global.headingWeight', l: 'Heading boldness', o: WEIGHTS, t: 'n' })}
-    <p class="hint">Bangla-friendly fonts are listed under their own group. Fine-tune any single text under "Text styles".</p>`));
+  const out = [
+    `<div class="tip ok" style="margin-bottom:.25rem;font-size:.8rem">${ic('info')}<div><b>Section-wise Studio:</b> Open any section to change its <b>colors, fonts, sizes & texts</b> together. <b>Double-click</b> any text or card in the Live Preview to edit that specific item directly.</div></div>`
+  ];
 
-  out.push(grp('shape', 'grid', 'Shape & layout', `
-    ${rf({ k: 'range', p: 'global.radius', l: 'Card corner radius', min: 0, max: 40, u: 'px', d: 24 })}
-    ${rf({ k: 'seg', p: 'global.buttonShape', l: 'Button shape', o: [['pill', 'Pill'], ['rounded', 'Rounded'], ['square', 'Square']] })}
-    ${rf({ k: 'range', p: 'global.container', l: 'Content width', min: 960, max: 1520, s: 20, u: 'px', d: 1260 })}`));
-
-  out.push(grp('nav', 'compass', 'Navigation bar', `
+  // 1. Menu Bar (all menu customization in one place)
+  out.push(grp('nav', 'compass', 'Menu Bar', `
+    <div class="lbl">Menu items text (individual)</div>
+    <div class="grid2">${T('navAbout', 'Menu: About', 'About')}${T('navServices', 'Menu: Services', 'Services')}</div>
+    <div class="grid2">${T('navReviews', 'Menu: Success Stories', 'Success Stories')}${T('navCta', 'Menu CTA Button', 'Book a Consultation')}</div>
     ${rf({ k: 'toggle', p: 'nav.sticky', l: 'Keep menu fixed while scrolling', d: false })}
-    ${rf({ k: 'toggle', p: 'nav.showAdminLink', l: 'Show "Admin" link to visitors', h: 'Turn off to hide it from the public menu and footer', d: true })}
-    ${typoGrp('nav.brand', 'Brand name style')}${typoGrp('nav.link', 'Menu link style')}
-    <p class="hint">Menu texts are in "Section texts".</p>`));
+    ${rf({ k: 'toggle', p: 'nav.showAdminLink', l: 'Show "Admin" link to visitors', h: 'Turn off to hide it from the public menu', d: true })}
+    <div class="lbl">Full menu bar font, size & color</div>
+    ${typoGrp('nav.brand', 'Brand name (font, size, color)')}
+    ${typoGrp('nav.link', 'Menu links (font, size, color)')}`));
 
-  out.push(grp('hero', 'layout', 'Hero (first screen)', `
+  // 2. Hero Section (all hero customization in one place)
+  out.push(grp('hero', 'layout', 'Hero Section', `
     ${rf({ k: 'select', p: 'hero.height', l: 'Height', o: [['', 'Full screen (default)'], ['tall', 'Tall — 85%'], ['medium', 'Medium — 70%'], ['compact', 'Compact — 55%'], ['auto', 'Fit content']] })}
     ${rf({ k: 'seg', p: 'hero.align', l: 'Text alignment', o: [['left', 'Left'], ['center', 'Center']] })}
     ${rf({ k: 'range', p: 'hero.overlay', l: 'Dark overlay strength', min: 0, max: 100, u: '%', d: 100 })}
     ${C('hero.overlayColor', 'Overlay color', '#000000')}
     ${rf({ k: 'toggle', p: 'hero.showStats', l: 'Show the stats bar', d: true })}
     <div class="lbl">Stat icons (emoji)</div><div class="grid4">${[0, 1, 2, 3].map(i => rf({ k: 'text', p: 'hero.icons.' + i, l: '#' + (i + 1), d: ['👤', '📈', '🤝', '📄'][i], max: 4 })).join('')}</div>
-    ${typoGrp('hero.headline', 'Headline style')}${typoGrp('hero.summary', 'Summary text style')}${typoGrp('hero.cta', 'Button text style')}${typoGrp('hero.statNum', 'Stat number style')}${typoGrp('hero.statLabel', 'Stat label style')}`));
+    <div class="lbl">Hero text styles & colors (applies across group)</div>
+    ${typoGrp('hero.headline', 'Headline (font, size, color)')}
+    ${typoGrp('hero.summary', 'Summary text (font, size, color)')}
+    ${typoGrp('hero.cta', 'Button text (font, size, color)')}
+    ${typoGrp('hero.statNum', 'Stat number (font, size, color)')}
+    ${typoGrp('hero.statLabel', 'Stat label (font, size, color)')}`));
 
-  out.push(grp('sections', 'layers', 'Sections — order, visibility, background', `
-    <div><div class="lbl" style="margin-bottom:6px">Page order (below the hero)</div><div class="order-list">${secOrder.map((k, i) => `<div class="order-row"><b>${SEC_LABEL[k]}</b><button class="icon-btn" data-ord="${k}" data-d="-1" ${i === 0 ? 'disabled style="opacity:.3"' : ''} aria-label="Move up">${ic('up')}</button><button class="icon-btn" data-ord="${k}" data-d="1" ${i === secOrder.length - 1 ? 'disabled style="opacity:.3"' : ''} aria-label="Move down">${ic('down')}</button></div>`).join('')}</div></div>
-    ${secOrder.map(k => { const b = `sections.${k}.`; const extra = k === 'partners' ? `${rf({ k: 'seg', p: b + 'style', l: 'Layout (default: scrolling marquee)', o: [['marquee', 'Scrolling marquee'], ['grid', 'Neat grid']] })}<div class="grid2">${rf({ k: 'select', p: b + 'speed', l: 'Marquee speed', o: [['', 'Normal'], ['slow', 'Slow'], ['fast', 'Fast']] })}${rf({ k: 'select', p: b + 'cols', l: 'Grid columns', o: [['', '4 columns'], ['3', '3 columns'], ['5', '5 columns'], ['6', '6 columns']], t: 'n' })}</div>` : ''; return subgrp('sec-' + k, SEC_LABEL[k], `
-      ${rf({ k: 'toggle', p: b + 'show', l: 'Show this section', d: true })}${extra}
-      <div class="grid2">${C(b + 'bg', 'Background color', '')}${C(b + 'bg2', 'Gradient end color', '')}</div>
-      ${rf({ k: 'range', p: b + 'bgAngle', l: 'Gradient angle', min: 0, max: 360, u: '°', d: 135 })}
-      ${rf({ k: 'img', p: b + 'bgImage', l: 'Background image', h: 'optional' })}
-      <div class="grid2">${rf({ k: 'range', p: b + 'bgOverlay', l: 'Image overlay', min: 0, max: 90, u: '%', d: 50 })}${C(b + 'bgOverlayColor', 'Overlay color', '#000000')}</div>
-      <div class="grid2">${rf({ k: 'range', p: b + 'padTop', l: 'Space above', min: 0, max: 240, u: 'px', d: k === 'partners' ? 72 : 104 })}${rf({ k: 'range', p: b + 'padBottom', l: 'Space below', min: 0, max: 240, u: 'px', d: k === 'partners' ? 72 : 104 })}</div>
-      ${rf({ k: 'seg', p: b + 'align', l: 'Text alignment', o: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] })}`, !!getP(S.design, 'sections.' + k)); }).join('')}`));
+  // 3. Partners Section
+  out.push(grp('sec-partners', 'award', 'Partners Section', `
+    ${T('partnersTitle', 'Section heading', 'Featured In & Trusted By Leaders From')}
+    ${sectionBlock('partners')}
+    <div class="lbl">Partners text styles & colors</div>
+    ${typoGrp('partners.title', 'Partners heading style')}
+    ${typoGrp('partners.name', 'Partner names style')}`));
 
-  out.push(grp('services', 'briefcase', 'Services cards', `
+  // 4. About Section
+  out.push(grp('sec-about', 'user', 'About Section', `
+    <div class="grid2">${T('aboutTag', 'Small tag (optional)', '')}${T('aboutCta', 'Button text', 'Schedule 1:1 Intro Call →')}</div>
+    ${sectionBlock('about')}
+    <div class="lbl">About text styles & colors</div>
+    ${typoGrp('section.title', 'Section title style')}
+    ${typoGrp('about.lead', 'Lead text style')}
+    ${typoGrp('about.bio', 'Detailed bio style')}`));
+
+  // 5. Services Section (texts + layout + card colors + group typography together)
+  out.push(grp('sec-services', 'briefcase', 'Services Section', `
+    <div class="grid2">${T('servicesTitle', 'Section title', 'My Services')}${T('servicesSub', 'Subtitle text', 'Tap any service to see its full deliverables and scope.')}</div>
+    <div class="grid2">${T('serviceMore', 'Card link text', 'View details')}${T('serviceCta', 'Modal button text', 'Book Schedule for This Program →')}</div>
     <div class="lbl">How should service details open?</div>
-    <div class="opt-cards">${optCard('servicesLayout', 'modal', 'Card + details popup', 'Key features visible on the card; click opens a clean popup. Works great on phones.', PV.modal, true, 'modal')}${optCard('servicesLayout', 'hover', 'Hover reveal', 'Details slide over the card on hover. On touch screens a tap opens the popup.', PV.hover, false, 'modal')}${optCard('servicesLayout', 'expand', 'Expand in place', 'Card grows downward to show details. No popup.', PV.expand, false, 'modal')}</div>
+    <div class="opt-cards">${optCard('servicesLayout', 'modal', 'Card + details popup', 'Key features visible on the card; click opens a clean popup.', PV.modal, true, 'modal')}${optCard('servicesLayout', 'hover', 'Hover reveal', 'Details slide over the card on hover.', PV.hover, false, 'modal')}${optCard('servicesLayout', 'expand', 'Expand in place', 'Card grows downward to show details.', PV.expand, false, 'modal')}</div>
     ${rf({ k: 'select', p: 'servicesColumns', l: 'Columns', o: [['', 'Automatic'], ['2', '2 columns'], ['3', '3 columns'], ['4', '4 columns']], t: 'n' })}
-    ${typoGrp('service.category', 'Category label style')}${typoGrp('service.title', 'Service title style')}${typoGrp('service.desc', 'Description style')}`));
+    ${sectionBlock('services')}
+    <div class="lbl">Service card & badge colors</div>
+    <div class="grid2">${C('servicesStyle.cardBg', 'Card background color', '')}${C('servicesStyle.border', 'Card border color', '')}</div>
+    <div class="grid3">${C('servicesStyle.chipBg', 'Badge fill', '')}${C('servicesStyle.chipText', 'Badge text', '')}${C('servicesStyle.chipBorder', 'Badge border', '')}</div>
+    <div class="lbl">All services font, size & color (applies to every service card)</div>
+    ${typoGrp('service.category', 'Category label (font, size, color)')}
+    ${typoGrp('service.title', 'Service title (font, size, color)')}
+    ${typoGrp('service.desc', 'Service description (font, size, color)')}`));
 
-  out.push(grp('reviews', 'message', 'Review cards', `
+  // 6. Client Feedback / Reviews Section (texts + layout + card colors + group typography together)
+  out.push(grp('sec-reviews', 'message', 'Client Feedback Section', `
+    <div class="grid2">${T('reviewsTitle', 'Section title', 'What My Clients Are Saying')}${T('reviewsTag', 'Small tag (optional)', '')}</div>
     <div class="lbl">Layout</div>
     <div class="opt-cards">${optCard('reviews.layout', 'masonry', 'Masonry', 'Cards flow in columns with natural heights.', PV.masonry, false, 'masonry')}${optCard('reviews.layout', 'grid', 'Equal grid', 'Neat rows of equal-height cards.', PV.grid, false, 'masonry')}${optCard('reviews.layout', 'slider', 'Slider', 'Swipe or use arrows — compact and modern.', PV.slider, false, 'masonry')}</div>
     ${rf({ k: 'range', p: 'reviews.columns', l: 'Cards per row', min: 1, max: 4, d: 3 })}
-    <div class="lbl">Card appearance</div>
-    <div class="grid2">${C('reviews.cardBg', 'Card color', '')}${C('reviews.border', 'Border color', '')}</div>
+    ${sectionBlock('reviews')}
+    <div class="lbl">Feedback card & star colors</div>
+    <div class="grid2">${C('reviews.cardBg', 'Card background color', '')}${C('reviews.border', 'Card border color', '')}</div>
     <div class="grid2">${rf({ k: 'range', p: 'reviews.radius', l: 'Corner radius', min: 0, max: 40, u: 'px', d: 20 })}${rf({ k: 'select', p: 'reviews.shadow', l: 'Shadow', o: [['', 'Default'], ['none', 'None'], ['soft', 'Soft'], ['medium', 'Medium'], ['glow', 'Glow outline']] })}</div>
-    ${C('reviews.starColor', 'Star color', '#f59e0b')}
-    <div class="lbl">Text (font, color, size)</div>
-    ${typoGrp('review.quote', 'Review text')}${typoGrp('review.name', 'Client name')}${typoGrp('review.role', 'Client role')}`));
+    ${C('reviews.starColor', 'Star rating color', '#f59e0b')}
+    <div class="lbl">All feedback font, size & color (applies to every feedback card)</div>
+    ${typoGrp('review.quote', 'Feedback quote (font, size, color)')}
+    ${typoGrp('review.name', 'Client name (font, size, color)')}
+    ${typoGrp('review.role', 'Client role (font, size, color)')}`));
 
-  out.push(grp('texts', 'edit', 'Section texts (headings & buttons)', TXT.map(t => rf({ k: 'text', p: 'texts.' + t[0], l: t[1], d: t[2], max: 200 })).join('')));
+  // 7. Footer Section (all footer customization in one place)
+  out.push(grp('sec-footer', 'sliders', 'Footer Section', `
+    ${T('footerContactTitle', 'Contact heading', 'Direct Contact')}
+    <div class="grid2">${C('footerStyle.bg', 'Footer background color', '')}${C('footerStyle.border', 'Footer top border color', '')}</div>
+    <div class="lbl">Footer font, size & color</div>
+    ${typoGrp('footer.name', 'Footer title style')}
+    ${typoGrp('footer.text', 'Footer contact & copyright text')}`));
 
-  out.push(grp('typo', 'type2', 'Text styles — everything else', [['section.tag', 'Section tags'], ['section.title', 'Section titles'], ['section.sub', 'Section subtitles'], ['partners.title', 'Partners heading'], ['partners.name', 'Partner names'], ['about.lead', 'About lead text'], ['about.bio', 'About bio'], ['footer.name', 'Footer brand name'], ['footer.text', 'Footer text']].map(x => typoGrp(x[0], x[1])).join('')));
+  // 8. Global Colors, Fonts & Shape
+  out.push(grp('colors', 'palette', 'Global Colors & Fonts', `
+    <div class="grid2">${C('global.primary', 'Primary (buttons, links)', '#6366f1')}${C('global.accent', 'Accent', '#8b5cf6')}</div>
+    <div class="lbl">Dark mode</div><div class="grid2">${C('global.bgDark', 'Page background', '#080c14')}${C('global.cardDark', 'Card background', '#111827')}${C('global.textDark', 'Text', '#f9fafb')}${C('global.mutedDark', 'Muted text', '#9ca3af')}</div>
+    <div class="lbl">Light mode</div><div class="grid2">${C('global.bgLight', 'Page background', '#f8fafc')}${C('global.cardLight', 'Card background', '#ffffff')}${C('global.textLight', 'Text', '#0f172a')}${C('global.mutedLight', 'Muted text', '#64748b')}</div>
+    <div class="lbl">Global fonts & sizes</div>
+    <div class="grid2">${rf({ k: 'font', p: 'global.fontHeading', l: 'Heading font' })}${rf({ k: 'font', p: 'global.fontBody', l: 'Body font' })}</div>
+    ${rf({ k: 'range', p: 'global.baseSize', l: 'Base text size', min: 13, max: 20, u: 'px', d: 16 })}
+    ${rf({ k: 'range', p: 'global.radius', l: 'Card corner radius', min: 0, max: 40, u: 'px', d: 24 })}
+    ${rf({ k: 'seg', p: 'global.buttonShape', l: 'Button shape', o: [['pill', 'Pill'], ['rounded', 'Rounded'], ['square', 'Square']] })}
+    ${rf({ k: 'range', p: 'global.container', l: 'Content width', min: 960, max: 1520, s: 20, u: 'px', d: 1260 })}`));
+
+  // 9. Section ordering
+  out.push(grp('sections', 'layers', 'Section Order', `
+    <div><div class="lbl" style="margin-bottom:6px">Page order (below the hero)</div><div class="order-list">${secOrder.map((k, i) => `<div class="order-row"><b>${SEC_LABEL[k]}</b><button class="icon-btn" data-ord="${k}" data-d="-1" ${i === 0 ? 'disabled style="opacity:.3"' : ''} aria-label="Move up">${ic('up')}</button><button class="icon-btn" data-ord="${k}" data-d="1" ${i === secOrder.length - 1 ? 'disabled style="opacity:.3"' : ''} aria-label="Move down">${ic('down')}</button></div>`).join('')}</div></div>`));
+
   return out.join('');
 }
 
@@ -852,6 +909,31 @@ VIEWS.studio = v => {
   };
   studioChanged();
 };
+
+/* ------------------------------ Live preview direct-edit bridge ------------------------------ */
+window.addEventListener('message', async e => {
+  if (e.origin !== location.origin) return;
+  const msg = e.data || {};
+  if (msg.type === 'bb-focus-group' && msg.group) {
+    S.open.add(msg.group);
+    const panel = $('.st-panel');
+    if (panel) {
+      const grpEl = panel.querySelector(`[data-grp="${msg.group}"]`);
+      if (grpEl) {
+        grpEl.open = true;
+        grpEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  } else if (msg.type === 'bb-edit-review') {
+    const list = D().reviews || [];
+    const target = list[msg.index] || list[0];
+    if (target) reviewModal(target);
+  } else if (msg.type === 'bb-edit-service') {
+    const list = D().services || [];
+    const target = list[msg.index] || list[0];
+    if (target) serviceModal(target);
+  }
+});
 
 /* ------------------------------ global wiring ------------------------------ */
 document.addEventListener('click', e => {
