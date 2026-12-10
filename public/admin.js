@@ -395,7 +395,7 @@ VIEWS.services = v => {
   $('#topActions').innerHTML = `<button class="btn primary" id="addSvc">${ic('plus')} Add service</button>`;
   $('#addSvc').onclick = () => serviceModal();
   v.innerHTML = intro('Services', 'Programs shown in the "Personal Branding Services" section. Use the arrows to reorder.') +
-    (list.length ? `<div class="items">${list.map((s, i) => `<div class="item"><div class="body"><span class="tag">${esc(s.category || 'Strategic Program')}</span><b>${esc(s.title)}</b><span>${esc(s.shortDesc)}</span></div>
+    (list.length ? `<div class="items">${list.map((s, i) => `<div class="item"><div class="body" data-edit="${i}" style="cursor:pointer" title="Click to edit this service"><span class="tag">${esc(s.category || 'Strategic Program')}</span><b>${esc(s.title)}</b><span>${esc(s.shortDesc)}</span></div>
       <div class="acts"><button class="icon-btn" data-mv="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled style="opacity:.3"' : ''}>${ic('up')}</button><button class="icon-btn" data-mv="${i}" data-d="1" aria-label="Move down" ${i === list.length - 1 ? 'disabled style="opacity:.3"' : ''}>${ic('down')}</button>
       <button class="icon-btn" data-edit="${i}" aria-label="Edit">${ic('edit')}</button><button class="icon-btn bad" data-del="${i}" aria-label="Delete">${ic('trash')}</button></div></div>`).join('')}</div>`
       : `<div class="empty"><b>No services yet</b>Add your first program to show it on the website.</div>`);
@@ -477,7 +477,7 @@ VIEWS.reviews = v => {
         </span>`;
       }).join('')}</div>
     </div>` +
-    (list.length ? `<div class="items">${list.map((r, i) => `<div class="item"><div class="body"><span class="tag" style="margin-bottom:.35rem">${esc(r.category || 'Common')}</span> <span class="stars-sm">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 5)))}</span><b>${esc(r.name)} <span style="font-weight:400;color:var(--dim)">· ${esc(r.role)}</span></b><span>${esc(r.comment)}</span></div>
+    (list.length ? `<div class="items">${list.map((r, i) => `<div class="item"><div class="body" data-edit="${i}" style="cursor:pointer" title="Click to edit this feedback"><span class="tag" style="margin-bottom:.35rem">${esc(r.category || 'Common')}</span> <span class="stars-sm">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 5)))}</span><b>${esc(r.name)} <span style="font-weight:400;color:var(--dim)">· ${esc(r.role)}</span></b><span>${esc(r.comment)}</span></div>
       <div class="acts"><button class="icon-btn" data-mv="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled style="opacity:.3"' : ''}>${ic('up')}</button><button class="icon-btn" data-mv="${i}" data-d="1" aria-label="Move down" ${i === list.length - 1 ? 'disabled style="opacity:.3"' : ''}>${ic('down')}</button>
       <button class="icon-btn" data-edit="${i}" aria-label="Edit">${ic('edit')}</button><button class="icon-btn bad" data-del="${i}" aria-label="Delete">${ic('trash')}</button></div></div>`).join('')}</div>`
       : `<div class="empty"><b>No feedback yet</b>Add client feedback and assign a category.</div>`);
@@ -681,7 +681,7 @@ const PV = {
 function buildStudio() {
   const secOrder = Object.keys(DEF_ORDER).sort((a, b) => ((getP(S.design, `sections.${a}.order`) ?? DEF_ORDER[a]) - (getP(S.design, `sections.${b}.order`) ?? DEF_ORDER[b])));
   const C = (p, l, d) => rf({ k: 'color', p, l, d });
-  const out = [];
+  const out = [`<div class="tip ok" style="margin-bottom:.25rem;font-size:.8rem">${ic('info')}<div><b>How editing works:</b> Edit individual texts in <b>Section texts</b>, <b>Services</b>, or <b>Client Reviews</b>, while Font, Size & Color inside any group apply to the <b>entire group/section</b> at once.</div></div>`];
 
   out.push(grp('colors', 'palette', 'Colors', `
     <div class="grid2">${C('global.primary', 'Primary (buttons, links)', '#6366f1')}${C('global.accent', 'Accent', '#8b5cf6')}</div>
