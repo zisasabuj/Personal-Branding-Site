@@ -391,15 +391,70 @@ app.delete('/api/admin/services/:id', ah(async (req, res) => {
   res.json({ success: true });
 }));
 
-// ৭. রিভিউ
+// ৭. রিভিউ ক্যাটাগরি ও রিভিউ
+app.post('/api/admin/feedback-categories', ah(async (req, res) => {
+  const name = String(req.body.name || '').trim();
+  if (!name) throw httpError(400, 'Category name is required.');
+  const feedbackCategories = await mutate('feedback-cat-add', db => {
+    if (!Array.isArray(db.feedbackCategories)) db.feedbackCategories = ['Common'];
+    if (!db.feedbackCategories.some(c => String(c).toLowerCase() === name.toLowerCase())) {
+      db.feedbackCategories.push(name);
+    }
+    return db.feedbackCategories;
+  });
+  res.status(201).json({ success: true, feedbackCategories });
+}));
+
+app.put('/api/admin/feedback-categories/:idx', ah(async (req, res) => {
+  const idx = Number(req.params.idx);
+  const newName = String(req.body.name || '').trim();
+  if (!newName) throw httpError(400, 'Category name is required.');
+  const feedbackCategories = await mutate('feedback-cat-edit', db => {
+    if (!Array.isArray(db.feedbackCategories)) db.feedbackCategories = ['Common'];
+    if (idx < 0 || idx >= db.feedbackCategories.length) throw httpError(404, 'Category not found');
+    const oldName = String(db.feedbackCategories[idx] || 'Common');
+    db.feedbackCategories[idx] = newName;
+    if (Array.isArray(db.reviews)) {
+      db.reviews = db.reviews.map(r => (String(r.category || 'Common') === oldName ? { ...r, category: newName } : r));
+    }
+    return db.feedbackCategories;
+  });
+  res.json({ success: true, feedbackCategories });
+}));
+
+app.delete('/api/admin/feedback-categories/:idx', ah(async (req, res) => {
+  const idx = Number(req.params.idx);
+  const feedbackCategories = await mutate('feedback-cat-delete', db => {
+    if (!Array.isArray(db.feedbackCategories)) db.feedbackCategories = ['Common'];
+    if (idx < 0 || idx >= db.feedbackCategories.length) throw httpError(404, 'Category not found');
+    const removedName = String(db.feedbackCategories[idx] || '');
+    if (removedName.toLowerCase() === 'common') throw httpError(400, 'Common category cannot be deleted.');
+    db.feedbackCategories.splice(idx, 1);
+    if (!db.feedbackCategories.some(c => String(c).toLowerCase() === 'common')) {
+      db.feedbackCategories.unshift('Common');
+    }
+    if (Array.isArray(db.reviews)) {
+      db.reviews = db.reviews.map(r => (String(r.category || 'Common') === removedName ? { ...r, category: 'Common' } : r));
+    }
+    return db.feedbackCategories;
+  });
+  res.json({ success: true, feedbackCategories });
+}));
+
 app.post('/api/admin/reviews', ah(async (req, res) => {
   if (!req.body.name || !String(req.body.name).trim()) throw httpError(400, 'Reviewer name is required.');
+  const cat = String(req.body.category || '').trim() || 'Common';
   const reviews = await mutate('review-add', db => {
     if (!Array.isArray(db.reviews)) db.reviews = [];
+    if (!Array.isArray(db.feedbackCategories)) db.feedbackCategories = ['Common'];
+    if (!db.feedbackCategories.some(c => String(c).toLowerCase() === cat.toLowerCase())) {
+      db.feedbackCategories.push(cat);
+    }
     db.reviews.unshift({
       id: Date.now(),
       name: req.body.name,
       role: req.body.role,
+      category: cat,
       rating: Number(req.body.rating) || 5,
       comment: req.body.comment
     });
@@ -410,13 +465,19 @@ app.post('/api/admin/reviews', ah(async (req, res) => {
 
 app.put('/api/admin/reviews/:id', ah(async (req, res) => {
   if (!req.body.name || !String(req.body.name).trim()) throw httpError(400, 'Reviewer name is required.');
+  const cat = String(req.body.category || '').trim() || 'Common';
   await mutate('review-edit', db => {
     const idx = Array.isArray(db.reviews) ? db.reviews.findIndex(r => r.id == req.params.id) : -1;
     if (idx === -1) throw httpError(404, 'Review not found');
+    if (!Array.isArray(db.feedbackCategories)) db.feedbackCategories = ['Common'];
+    if (!db.feedbackCategories.some(c => String(c).toLowerCase() === cat.toLowerCase())) {
+      db.feedbackCategories.push(cat);
+    }
     db.reviews[idx] = {
       id: Number(req.params.id),
       name: req.body.name,
       role: req.body.role,
+      category: cat,
       rating: Number(req.body.rating) || 5,
       comment: req.body.comment
     };
