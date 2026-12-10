@@ -203,21 +203,26 @@ async function loadSite() {
 
 function renderSite(data) {
   const s = data.settings || {};
-  $('navSiteName').innerText = s.siteName || 'Kabir Anwar';
-  $('footerSiteName').innerText = s.siteName || 'Kabir Anwar';
+  const setText = (id, v) => { const n = $(id); if (n) n.innerText = v; };
+  const setHref = (id, v) => { const n = $(id); if (n) n.href = v; };
+
+  setText('navSiteName', s.siteName || 'Kabir Anwar');
+  setText('footerSiteName', s.siteName || 'Kabir Anwar');
   const lImg = $('navLogoImg');
-  if (s.logoImage) { lImg.src = s.logoImage; lImg.style.display = 'block'; } else { lImg.style.display = 'none'; }
+  if (lImg) {
+    if (s.logoImage) { lImg.src = s.logoImage; lImg.style.display = 'block'; } else { lImg.style.display = 'none'; }
+  }
 
   const calUrl = s.calendlyUrl || 'https://calendly.com';
-  $('navCalendlyBtn').href = calUrl;
-  $('aboutCalendlyBtn').href = calUrl;
-  $('drawerCta').href = calUrl;
+  setHref('navCalendlyBtn', calUrl);
+  setHref('aboutCalendlyBtn', calUrl);
+  setHref('drawerCta', calUrl);
 
-  $('footerBio').innerText = s.footerBio || '';
-  $('footerPhone').innerText = `Phone: ${s.phone || ''}`;
-  $('footerEmail').innerText = `Email: ${s.email || ''}`;
-  $('footerAddress').innerText = `Address: ${s.address || ''}`;
-  $('footerCopyright').innerText = s.copyright || '© 2026 All rights reserved.';
+  setText('footerBio', s.footerBio || '');
+  setText('footerPhone', `Phone: ${s.phone || ''}`);
+  setText('footerEmail', `Email: ${s.email || ''}`);
+  setText('footerAddress', `Address: ${s.address || ''}`);
+  setText('footerCopyright', s.copyright || '© 2026 KABIR. All rights reserved.');
 
   const h = data.hero || {};
   const heroSec = $('home');
